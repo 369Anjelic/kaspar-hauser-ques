@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaspar Hauser Quest - Das Geheimnis wird zum Spiel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+:root {
+  --primary: #1a3a52;
+  --secondary: #3987b8;
+  --accent: #d4af37;
+  --bg: #ffffff;
+  --text: #333333;
+  --text-light: #666666;
+  --gray: #f5f5f5;
+  --dark: #0f0f0f;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text);
+  line-height: 1.6;
+  background: var(--bg);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* HEADER */
+.header {
+  background: var(--primary);
+  color: white;
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.logo {
+  font-weight: 700;
+  font-size: 1.5rem;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
+  gap: 2rem;
+  flex: 1;
+}
+
+.nav a {
+  color: white;
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.nav a:hover {
+  color: var(--accent);
+}
+
+.cta-header {
+  white-space: nowrap;
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), linear-gradient(135deg, var(--primary), var(--secondary));
+  background-size: cover;
+  background-position: center;
+  color: white;
+  padding: 120px 0;
+  text-align: center;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-content {
+  animation: fadeInDown 0.8s ease-out;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: 1rem;
+  letter-spacing: 2px;
+}
+
+.hero .subtitle {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  opacity: 0.95;
+}
+
+.hero .tagline {
+  font-size: 1.1rem;
+  margin-bottom: 2rem;
+  opacity: 0.9;
+  font-weight: 300;
+}
+
+.cta-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.small-text {
+  font-size: 0.9rem;
+  margin: 1rem 0;
+  opacity: 0.8;
+}
+
+.scroll-hint {
+  margin-top: 3rem;
+  font-size: 1.5rem;
+  animation: bounce 2s infinite;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* BUTTONS */
+.btn-primary, .btn-secondary, .btn-large {
+  padding: 12px 30px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  display: inline-block;
+}
+
+.btn-primary, .btn-large {
+  background: var(--secondary);
+  color: white;
+  box-shadow: 0 4px 15px rgba(57, 135, 184, 0.3);
+}
+
+.btn-primary:hover, .btn-large:hover {
+  background: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(57, 135, 184, 0.4);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: white;
+  border: 2px solid white;
+}
+
+.btn-secondary:hover {
+  background: white;
+  color: var(--primary);
+}
+
+.btn-large {
+  padding: 15px 40px;
+  font-size: 1.1rem;
+  margin: 0.5rem;
+}
+
+/* SECTIONS */
+section {
+  padding: 80px 0;
+}
+
+section h2 {
+  text-align: center;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  margin-bottom: 3rem;
+  color: var(--primary);
+}
+
+/* MAP SECTION */
+.interactive-map {
+  background: linear-gradient(135deg, var(--gray), #ffffff);
+}
+
+.interactive-map h2 {
+  color: var(--primary);
+  margin-bottom: 2rem;
+}
+
+.map-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.leaflet-map {
+  height: 500px;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(26, 58, 82, 0.15);
+  z-index: 1;
+}
+
+.map-info-panel {
+  background: white;
+  padding: 2rem;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(26, 58, 82, 0.1);
+}
+
+.location-status {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  background: var(--gray);
+  border-radius: 8px;
+}
+
+.location-status h3 {
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+  font-size: 1.1rem;
+}
+
+.location-status p {
+  color: var(--text-light);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.distance-info {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: #e3f2fd;
+  border-radius: 6px;
+  border-left: 4px solid var(--secondary);
+}
+
+.distance-info p {
+  font-weight: 600;
+  color: var(--primary);
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+#enable-location-btn {
+  width: 100%;
+  margin-bottom: 2rem;
+}
+
+.bot-chat-panel {
+  background: var(--gray);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-header {
+  background: var(--primary);
+  color: white;
+  padding: 1rem;
+  border-bottom: 2px solid var(--secondary);
+}
+
+.chat-header h3 {
+  color: white;
+  margin: 0 0 0.25rem 0;
+  font-size: 1.1rem;
+}
+
+.location-name {
+  color: var(--accent);
+  font-size: 0.85rem;
+  margin: 0;
+  font-weight: 500;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  max-height: 250px;
+  background: white;
+  min-height: 100px;
+}
+
+.chat-message {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.chat-message.user {
+  background: var(--secondary);
+  color: white;
+  margin-left: auto;
+  max-width: 85%;
+  text-align: right;
+}
+
+.chat-message.bot {
+  background: #f0f0f0;
+  color: var(--primary);
+  margin-right: auto;
+  max-width: 85%;
+  font-style: italic;
+}
+
+.chat-input-area {
+  display: flex;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: white;
+  border-top: 1px solid #e0e0e0;
+}
+
+.chat-input-area input {
+  flex: 1;
+  padding: 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+
+.chat-input-area input:focus {
+  outline: none;
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(57, 135, 184, 0.1);
+}
+
+/* HOW IT WORKS */
+.how-it-works {
+  background: var(--gray);
+}
+
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem;
+}
+
+.step-box {
+  padding: 2rem;
+  border-radius: 12px;
+  background: white;
+  text-align: center;
+  transition: all 0.3s ease;
+  border-top: 4px solid var(--secondary);
+  animation: slideInUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+.step-box:nth-child(1) { animation-delay: 0.1s; }
+.step-box:nth-child(2) { animation-delay: 0.2s; }
+.step-box:nth-child(3) { animation-delay: 0.3s; }
+.step-box:nth-child(4) { animation-delay: 0.1s; }
+.step-box:nth-child(5) { animation-delay: 0.2s; }
+.step-box:nth-child(6) { animation-delay: 0.3s; }
+
+.step-box:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 15px 40px rgba(57, 135, 184, 0.15);
+}
+
+.step-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.step-box h3 {
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+}
+
+.step-box p {
+  color: var(--text-light);
+  font-size: 0.95rem;
+}
+
+/* FEATURES */
+.features {
+  background: white;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2.5rem;
+}
+
+.feature-card {
+  padding: 2.5rem;
+  border-radius: 12px;
+  background: var(--gray);
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  animation: slideInUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+.feature-card:nth-child(1) { animation-delay: 0.1s; }
+.feature-card:nth-child(2) { animation-delay: 0.2s; }
+.feature-card:nth-child(3) { animation-delay: 0.3s; }
+.feature-card:nth-child(4) { animation-delay: 0.1s; }
+.feature-card:nth-child(5) { animation-delay: 0.2s; }
+.feature-card:nth-child(6) { animation-delay: 0.3s; }
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  border-color: var(--secondary);
+  box-shadow: 0 15px 40px rgba(57, 135, 184, 0.15);
+  background: white;
+}
+
+.feature-icon {
+  font-size: 3.5rem;
+  margin-bottom: 1rem;
+  display: inline-block;
+}
+
+.feature-card h3 {
+  color: var(--primary);
+  margin-bottom: 0.8rem;
+  font-size: 1.3rem;
+}
+
+.feature-card p {
+  color: var(--text-light);
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+
+.learn-more {
+  color: var(--secondary);
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.learn-more:hover {
+  color: var(--primary);
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* STORY */
+.story {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+}
+
+.story h2 {
+  color: white;
+  margin-bottom: 2rem;
+}
+
+.story-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.story-text p {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin-bottom: 1.5rem;
+  opacity: 0.95;
+}
+
+.story-text strong {
+  color: var(--accent);
+}
+
+.highlight {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 2rem;
+}
+
+/* TESTIMONIALS */
+.testimonials {
+  background: var(--gray);
+}
+
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+}
+
+.testimonial-card {
+  padding: 2rem;
+  border-radius: 12px;
+  background: white;
+  border-left: 4px solid var(--secondary);
+  transition: all 0.3s;
+  animation: slideInUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+.testimonial-card:nth-child(1) { animation-delay: 0.1s; }
+.testimonial-card:nth-child(2) { animation-delay: 0.2s; }
+.testimonial-card:nth-child(3) { animation-delay: 0.3s; }
+
+.testimonial-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.stars {
+  color: var(--accent);
+  font-size: 1.2rem;
+  margin-bottom: 0.8rem;
+}
+
+.testimonial-card p {
+  margin-bottom: 1rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.author {
+  color: var(--primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* DOWNLOAD */
+.download {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  text-align: center;
+}
+
+.download h2 {
+  color: white;
+  margin-bottom: 2rem;
+}
+
+.download-buttons {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin: 2rem 0;
+  flex-wrap: wrap;
+}
+
+.download p {
+  margin: 1rem 0;
+  font-size: 1.05rem;
+}
+
+.download a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* FAQ */
+.faq {
+  background: white;
+}
+
+.accordion {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.accordion-item {
+  border-bottom: 2px solid #e0e0e0;
+  margin-bottom: 0;
+}
+
+.accordion-header {
+  background: var(--gray);
+  padding: 1.5rem;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  font-weight: 600;
+  color: var(--primary);
+  transition: all 0.3s;
+  font-size: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.accordion-header:hover {
+  background: #e8e8e8;
+}
+
+.accordion-header::after {
+  content: '▼';
+  transition: transform 0.3s;
+  font-size: 0.8rem;
+}
+
+.accordion-header.active::after {
+  transform: rotate(180deg);
+}
+
+.accordion-content {
+  padding: 1.5rem;
+  background: #fafafa;
+  display: none;
+  color: var(--text-light);
+}
+
+.accordion-content.active {
+  display: block;
+}
+
+.accordion-content p {
+  margin: 0.5rem 0;
+}
+
+/* FOOTER */
+.footer {
+  background: var(--dark);
+  color: white;
+  padding: 3rem 0 1rem;
+  border-top: 3px solid var(--secondary);
+}
+
+.footer-content {
+  text-align: center;
+}
+
+.footer-content p {
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  opacity: 0.9;
+}
+
+.footer-links, .social-links {
+  margin: 1rem 0;
+}
+
+.footer a {
+  color: var(--accent);
+  transition: color 0.3s;
+}
+
+.footer a:hover {
+  color: white;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .header-flex {
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    gap: 1rem;
+    padding: 1rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .hero {
+    padding: 60px 0;
+    min-height: 400px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .map-container {
+    grid-template-columns: 1fr;
+  }
+
+  .leaflet-map {
+    height: 350px;
+  }
+
+  section {
+    padding: 50px 0;
+  }
+
+  .cta-buttons {
+    flex-direction: column;
+  }
+
+  .btn-primary, .btn-large {
+    width: 100%;
+  }
+}
+
+.hidden {
+  display: none !important;
+}
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-flex">
+      <div class="logo">🎭 KASPAR QUEST</div>
+      <nav class="nav">
+        <a href="#hero">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="cta-header">
+        <button class="btn-secondary" onclick="alert('Login kommt bald!')">Login</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <div class="container hero-content">
+      <h1>🎭 KASPAR HAUSER QUEST</h1>
+      <p class="subtitle">Das größte Geheimnis Deutschlands wird zum interaktiven Abenteuer</p>
+      <p class="tagline">1828: Ein Mysterium taucht auf | 2024: Du löst das Rätsel</p>
+      <div class="cta-buttons">
+        <button class="btn-primary" onclick="alert('iOS Download kommt bald!')">🍎 Download iOS</button>
+        <button class="btn-primary" onclick="alert('Android Download kommt bald!')">🤖 Download Android</button>
+      </div>
+      <p class="small-text">Kostenlos spielbar | Keine Werbung | DSGVO-konform</p>
+      <div class="scroll-hint">⬇️ Scroll down</div>
+    </div>
+  </section>
+
+  <!-- MAP SECTION -->
+  <section id="interactive-map" class="interactive-map">
+    <div class="container">
+      <h2>🗺️ INTERAKTIVE KARTE & GEOFENCING</h2>
+      <div class="map-container">
+        <div class="leaflet-map" id="leaflet-map"></div>
+        <div class="map-info-panel">
+          <div class="location-status">
+            <div id="status-icon" style="font-size: 2rem; line-height: 1;">📍</div>
+            <div>
+              <h3 id="status-title">Gehen Sie zu Unschlittplatz</h3>
+              <p id="status-text">Aktivieren Sie Standortverfolgung</p>
+            </div>
+          </div>
+          <div id="distance-info" class="distance-info hidden">
+            <p>📍 Entfernung: <strong id="distance-value">--</strong>m</p>
+          </div>
+          <button id="enable-location-btn" class="btn-primary">📍 Standort aktivieren</button>
+          <div id="bot-chat-panel" class="bot-chat-panel hidden">
+            <div class="chat-header">
+              <h3>💬 Kaspar Hauser</h3>
+              <p class="location-name">Unschlittplatz</p>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-message bot">Du bist endlich gekommen...</div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chat-input" placeholder="Deine Nachricht..." />
+              <button id="send-btn" class="btn-primary" onclick="sendMessage()">Senden</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="how-it-works">
+    <div class="container">
+      <h2>🎮 SO FUNKTIONIERT DAS SPIEL</h2>
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-icon">👤</div>
+          <h3>Step 1: Login</h3>
+          <p>Erstelle Account oder Sign-In</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🗺️</div>
+          <h3>Step 2: Map</h3>
+          <p>Öffne die Karte mit GPS</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🚶</div>
+          <h3>Step 3: Walk</h3>
+          <p>Laufe zu einer Location</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🎭</div>
+          <h3>Step 4: Trigger</h3>
+          <p>Kaspar Dialog startet</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">💬</div>
+          <h3>Step 5: Chat</h3>
+          <p>Antworte Kaspar (Voice/Text)</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🏆</div>
+          <h3>Step 6: Reward</h3>
+          <p>+25 Punkte! Rank Update</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="features">
+    <div class="container">
+      <h2>✨ WARUM KASPAR QUEST?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3>Echte Locations</h3>
+          <p>10 Orte in Nürnberg mit GPS-Tracking</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>AI-Powered Kaspar</h3>
+          <p>Claude AI generiert dynamische Antworten</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎙️</div>
+          <h3>Voice Interaction</h3>
+          <p>Sprich mit Kaspar (Deepgram + ElevenLabs)</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧩</div>
+          <h3>Rätsel & Quiz</h3>
+          <p>3 Rätsel-Typen mit progressiver Schwierigkeit</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3>Leaderboard</h3>
+          <p>Kompetitiver Spielmodus mit Rankings</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>Progression</h3>
+          <p>10 Locations freischalten + Achievements</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STORY -->
+  <section id="story" class="story">
+    <div class="container">
+      <h2>📖 WER WAR KASPAR HAUSER?</h2>
+      <div class="story-content">
+        <div class="story-text">
+          <p><strong>26. Mai 1828:</strong> Ein junger Mann erscheint auf dem Unschlittplatz in Nürnberg. Er kann kaum sprechen, trägt zerrissene Kleidung und scheint die Welt nicht zu kennen.</p>
+          <p><strong>THE MYSTERY:</strong> Woher kommt er? Wer sind seine Eltern? War er ein illegitimer Prinz, der in einem dunklen Verlies aufgewachsen ist?</p>
+          <p><strong>THE INVESTIGATION:</strong> Gelehrte, Adelige und Bürger interessieren sich für sein Schicksal. Er lernt schnell Lesen und Schreiben, doch seine Vergangenheit bleibt geheim.</p>
+          <p><strong>THE TRAGEDY:</strong> 14. Dezember 1833: Kaspar wird in Ansbach ermordet. Die Frage bleibt: WER HAT IHN GETÖTET? UND WARUM?</p>
+          <p class="highlight">→ JETZT KANNST DU DAS RÄTSEL LÖSEN!</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="testimonials">
+    <div class="container">
+      <h2>⭐ WAS SPIELER SAGEN</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <p>"Ich bin Historie-Nerd und das ist exakt das Spiel, das ich immer gesucht habe!"</p>
+          <p class="author">- Max, Nürnberg</p>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <p>"Die Voice-Interaction macht das Spielerlebnis so immersiv. Ich liebe es!"</p>
+          <p class="author">- Sarah, Berlin</p>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <p>"Endlich ein Spiel, das Bildung und Entertainment verbindet. Meine Schulklasse liebt es!"</p>
+          <p class="author">- Prof. Schmidt</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download" class="download">
+    <div class="container">
+      <h2>📲 JA, ICH MÖCHTE SPIELEN!</h2>
+      <div class="download-buttons">
+        <button class="btn-large" onclick="alert('iOS Download kommt bald!')">🍎 Download iOS</button>
+        <button class="btn-large" onclick="alert('Android Download kommt bald!')">🤖 Download Android</button>
+      </div>
+      <p>oder <a href="#" onclick="alert('Web-Version kommt bald!')">🌐 Web-Version spielen</a></p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="faq">
+    <div class="container">
+      <h2>❓ HÄUFIG GESTELLTE FRAGEN</h2>
+      <div class="accordion">
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">Q: Kostet das Spiel etwas?</button>
+          <div class="accordion-content">
+            <p>Kostenlos spielbar! Optional: Premium für €2.99/Monat (Ad-Free)</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">Q: Brauche ich Internet?</button>
+          <div class="accordion-content">
+            <p>Ja - GPS + API benötigen Connection</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">Q: Nur Nürnberg oder auch andere Städte?</button>
+          <div class="accordion-content">
+            <p>Start mit Nürnberg. 2025: München, Berlin, Hamburg geplant</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">Q: Wie lange dauert es?</button>
+          <div class="accordion-content">
+            <p>~4-6 Wochen täglich. Speedrun: 2 Wochen möglich</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">Q: Kann ich mit Freunden spielen?</button>
+          <div class="accordion-content">
+            <p>Leaderboard + Add Friends Feature. Koop-Missions geplant für 2.0</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header" onclick="toggleAccordion(this)">Q: Datenschutz?</button>
+          <div class="accordion-content">
+            <p>Nur GPS + Email + Punkte. DSGVO-konform. Kein Tracking zu Dritten</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>© 2024 Unwritten Studio. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a> |
+        <a href="#">Terms</a> |
+        <a href="#">Contact</a>
+      </div>
+      <div class="social-links">
+        <a href="#">GitHub</a> |
+        <a href="#">Twitter</a> |
+        <a href="#">Instagram</a>
+      </div>
+      <p>contact@unwritten.de</p>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+function toggleAccordion(header) {
+  const content = header.nextElementSibling;
+  const isActive = header.classList.contains('active');
+
+  document.querySelectorAll('.accordion-header').forEach(h => {
+    h.classList.remove('active');
+    h.nextElementSibling.classList.remove('active');
+  });
+
+  if (!isActive) {
+    header.classList.add('active');
+    content.classList.add('active');
+  }
+}
+
+// Map
+const UNSCHLITTPLATZ = { lat: 49.4521, lng: 11.0767, radius: 100 };
+let currentMap = null;
+let userMarker = null;
+let geofenceTriggered = false;
+
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function initMap() {
+  if (!document.getElementById('leaflet-map')) return;
+  currentMap = L.map('leaflet-map').setView([UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng], 15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap',
+    maxZoom: 19
+  }).addTo(currentMap);
+
+  L.marker([UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng]).addTo(currentMap)
+    .bindPopup(`<strong>🎭 Unschlittplatz</strong><br>Wo Kaspar Hauser gefunden wurde<br>(26. Mai 1828)`);
+
+  L.circle([UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng], {
+    radius: UNSCHLITTPLATZ.radius,
+    color: 'rgba(57, 135, 184, 0.3)',
+    fillColor: 'rgba(57, 135, 184, 0.1)',
+    weight: 2,
+    dashArray: '5, 5'
+  }).addTo(currentMap);
+}
+
+document.getElementById('enable-location-btn')?.addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    alert('Geolocation nicht unterstützt');
+    return;
+  }
+  document.getElementById('status-text').textContent = 'Standort wird ermittelt...';
+  navigator.geolocation.watchPosition((position) => {
+    const { latitude, longitude } = position.coords;
+    const distance = calculateDistance(latitude, longitude, UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng);
+    document.getElementById('distance-info').classList.remove('hidden');
+    document.getElementById('distance-value').textContent = distance.toFixed(0);
+    if (distance < UNSCHLITTPLATZ.radius) {
+      if (!geofenceTriggered) {
+        geofenceTriggered = true;
+        document.getElementById('bot-chat-panel').classList.remove('hidden');
+        document.getElementById('enable-location-btn').classList.add('hidden');
+      }
+      document.getElementById('status-icon').textContent = '✅';
+      document.getElementById('status-title').textContent = 'Unschlittplatz erreicht!';
+      document.getElementById('status-text').textContent = 'Sie befinden sich am historischen Ort!';
+    } else {
+      document.getElementById('status-icon').textContent = '📍';
+      document.getElementById('status-title').textContent = 'Gehen Sie zu Unschlittplatz';
+      document.getElementById('status-text').textContent = distance.toFixed(0) + ' m entfernt';
+    }
+    if (!currentMap) initMap();
+    currentMap.setView([latitude, longitude], 15);
+  });
+});
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  const messagesDiv = document.getElementById('chat-messages');
+  const userEl = document.createElement('div');
+  userEl.className = 'chat-message user';
+  userEl.textContent = msg;
+  messagesDiv.appendChild(userEl);
+  input.value = '';
+  setTimeout(() => {
+    const botEl = document.createElement('div');
+    botEl.className = 'chat-message bot';
+    botEl.textContent = 'Das ist eine interessante Frage... 🎭';
+    messagesDiv.appendChild(botEl);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }, 500);
+}
+
+document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') sendMessage();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+  initMap();
+  console.log('✅ Kaspar Hauser Quest Homepage LIVE!');
+});
+  </script>
+</body>
+</html>
