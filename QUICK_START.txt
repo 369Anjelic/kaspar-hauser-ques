@@ -1,0 +1,187 @@
+╔═══════════════════════════════════════════════════════════════╗
+║     🎭 KASPAR HAUSER QUEST - QUICK START GUIDE                ║
+╚═══════════════════════════════════════════════════════════════╝
+
+STEP 1: PREPARE BOT SERVER (DO ONCE)
+────────────────────────────────────────────────────────────────
+1. Open Command Prompt
+2. Navigate to bot directory:
+   cd "C:\Users\Anjel\Desktop\Kaspar Hauser Projekt\Kaspar hauser Bot 2026 4.4"
+3. Install dependencies:
+   npm install
+4. Create .env file from template:
+   copy .env.template .env
+5. Edit .env and add your Claude API key:
+   CLAUDE_API_KEY=sk-ant-xxxxxxxxxxxxx
+   PORT=3000
+
+
+STEP 2: START BOT SERVER (EVERY TIME YOU TEST)
+────────────────────────────────────────────────────────────────
+1. Open a Command Prompt
+2. Run:
+   cd "C:\Users\Anjel\Desktop\Kaspar Hauser Projekt\Kaspar hauser Bot 2026 4.4"
+   npm start
+
+Expected output:
+╔════════════════════════════════════════╗
+║   🎭 KASPAR HAUSER BOT BACKEND         ║
+║   Server läuft auf Port 3000           ║
+╚════════════════════════════════════════╝
+
+
+STEP 3: START HOMEPAGE SERVER (DIFFERENT TERMINAL)
+────────────────────────────────────────────────────────────────
+1. Open another Command Prompt (keep bot server running)
+2. Run:
+   cd "C:\Users\Anjel\Kaspar Hauser Homepage"
+   npm start
+
+   OR if npm not working:
+   python -m http.server 8080
+
+
+STEP 4: OPEN IN BROWSER
+────────────────────────────────────────────────────────────────
+Open your browser and go to:
+   http://localhost:8080
+   (or http://localhost:3000 if using npm start)
+
+
+STEP 5: USE THE MAP FEATURE
+────────────────────────────────────────────────────────────────
+1. Scroll down to section: "🗺️ STARTEN SIE IHR ABENTEUER"
+2. Click the blue button: "📍 Standort ermitteln"
+3. Browser asks permission → Click "Allow"
+4. Map appears showing:
+   - Your current location (blue dot)
+   - Unschlittplatz location (🎭 marker)
+   - Distance to location (e.g., "342 m entfernt")
+   - Geofence circle (dashed blue line)
+5. To trigger bot chat (without moving):
+   - Open browser Console (F12)
+   - Type: userLocation = {lat: 49.4521, lng: 11.0767};
+   - Press Enter
+   - Type: triggerGeofence();
+   - Press Enter
+6. Chat interface appears → Type messages to Kaspar
+
+
+FOLDER STRUCTURE
+────────────────────────────────────────────────────────────────
+Homepage (what you visit):
+  C:\Users\Anjel\Kaspar Hauser Homepage\
+  ├── index.html (the page you see)
+  ├── styles.css (styling)
+  ├── script.js (interactive features)
+  └── README.md (documentation)
+
+Bot Server (runs in background):
+  C:\Users\Anjel\Desktop\Kaspar Hauser Projekt\Kaspar hauser Bot 2026 4.4\
+  ├── server.js (the bot backend)
+  ├── .env (your API key goes here)
+  └── package.json
+
+
+KEY LOCATIONS & COORDINATES
+────────────────────────────────────────────────────────────────
+Unschlittplatz (Geofence Trigger):
+  - Latitude: 49.4521°
+  - Longitude: 11.0767°
+  - Distance trigger: 100 meters
+  - Historical fact: Where Kaspar Hauser appeared on May 26, 1828
+
+
+WHAT YOU'LL SEE ON THE MAP
+────────────────────────────────────────────────────────────────
+Before geofence triggered:
+  📍 (blue dot) = Your location
+  🎭 (marker) = Unschlittplatz
+  Distance counter = "342 m entfernt"
+
+After geofence triggered:
+  ✅ Chat interface appears
+  Kaspar's greeting message shown
+  Type your response
+  Kaspar replies with Claude AI
+
+
+TROUBLESHOOTING
+────────────────────────────────────────────────────────────────
+❌ Bot server won't start?
+   → Check you did npm install
+   → Check .env file exists with API key
+   → Check port 3000 is available
+
+❌ Map not showing?
+   → Check browser console (F12) for errors
+   → Verify Leaflet CDN is accessible
+   → Allow location permission
+
+❌ Chat not working?
+   → Verify bot server running on port 3000
+   → Check API key in .env is correct
+   → Look at bot server console for errors
+
+❌ Location not working?
+   → Check permission was granted
+   → Try opening DevTools → Sensors → Location
+   → Override with 49.4521, 11.0767
+
+
+TESTING WITHOUT REAL LOCATION
+────────────────────────────────────────────────────────────────
+Method 1: Browser DevTools
+  1. Press F12 (open DevTools)
+  2. Press Ctrl+Shift+P
+  3. Type "location" → select "Sensor"
+  4. Change latitude to 49.4521
+  5. Change longitude to 11.0767
+  6. Map updates with your new location
+
+Method 2: Console Command
+  1. Press F12 (open DevTools)
+  2. Go to Console tab
+  3. Type:
+     userLocation = {lat: 49.4521, lng: 11.0767};
+     triggerGeofence();
+  4. Chat interface appears
+
+
+KEYBOARD SHORTCUTS
+────────────────────────────────────────────────────────────────
+F12               = Open DevTools
+Ctrl+Shift+P      = Open DevTools menu (Chrome)
+Ctrl+L            = Focus address bar
+Ctrl+Shift+C      = Inspect element
+F5 / Ctrl+R       = Refresh page
+Ctrl+Alt+J        = Open DevTools console
+
+
+PORTS IN USE
+────────────────────────────────────────────────────────────────
+Bot Server:       localhost:3000
+Homepage Server:  localhost:8080 (or 3000 if using npm)
+
+
+NEXT STEPS
+────────────────────────────────────────────────────────────────
+✅ Basic testing: Complete quick start above
+📖 Learn more: Read GEOFENCING_GUIDE.md
+🚀 Deploy: See README.md for deployment options
+🎨 Customize: Modify colors in styles.css
+🤖 Personalize: Update Kaspar's personality in bot server
+
+
+SUPPORT & DOCUMENTATION
+────────────────────────────────────────────────────────────────
+README.md              = Overview + features
+SETUP.md               = Detailed setup guide
+GEOFENCING_GUIDE.md    = Technical reference
+INTEGRATION_COMPLETE.md = Feature summary
+QUICK_START.txt        = This file
+
+
+═══════════════════════════════════════════════════════════════
+Questions? Check the documentation files or browser console logs!
+═══════════════════════════════════════════════════════════════

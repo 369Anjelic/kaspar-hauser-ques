@@ -187,6 +187,203 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ========== INTERACTIVE MAP & GEOFENCING ==========
+const UNSCHLITTPLATZ = {
+  lat: 49.4521,
+  lng: 11.0767,
+  name: 'Unschlittplatz',
+  radius: 100 // meters for geofencing trigger
+};
+
+const BOT_API_URL = 'http://localhost:3000/chat';
+let currentMap = null;
+let userMarker = null;
+let geofenceCircle = null;
+let userLocation = null;
+let chatHistory = [];
+let geofenceTriggered = false;
+
+// Calculate distance between two coordinates (Haversine formula)
+function calculateDistance(lat1, lon1, lat2, lon2) {
+  const R = 6371000; // Earth's radius in meters
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+// Initialize map
+function initializeMap() {
+  if (!document.getElementById('leaflet-map')) return;
+
+  currentMap = L.map('leaflet-map').setView(
+    [UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng],
+    15
+  );
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19
+  }).addTo(currentMap);
+
+  // Add Unschlittplatz marker
+  const kasparMarker = L.marker([UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng], {
+    title: UNSCHLITTPLATZ.name
+  }).addTo(currentMap);
+
+  kasparMarker.bindPopup(
+    `<strong>🎭 ${UNSCHLITTPLATZ.name}</strong><br>Wo Kaspar Hauser gefunden wurde<br>(26. Mai 1828)`
+  );
+
+  // Add geofence circle
+  geofenceCircle = L.circle(
+    [UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng],
+    {
+      radius: UNSCHLITTPLATZ.radius,
+      color: 'rgba(57, 135, 184, 0.3)',
+      fillColor: 'rgba(57, 135, 184, 0.1)',
+      weight: 2,
+      dashArray: '5, 5'
+    }
+  ).addTo(currentMap);
+}
+
+// Handle location enable button
+document.getElementById('enable-location-btn')?.addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    alert('Geolocation wird von Ihrem Browser nicht unterstützt');
+    return;
+  }
+
+  document.getElementById('status-text').textContent = 'Standort wird ermittelt...';
+
+  navigator.geolocation.watchPosition(
+    (position) => {
+      const { latitude, longitude } = position.coords;
+      userLocation = { lat: latitude, lng: longitude };
+
+      // Update or create user marker
+      if (!userMarker) {
+        userMarker = L.marker([latitude, longitude], {
+          icon: L.icon({
+            iconUrl: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIgZmlsbD0iIzMzODdiOCIvPjwvc3ZnPg==',
+            iconSize: [24, 24],
+            iconAnchor: [12, 12]
+          })
+        }).addTo(currentMap);
+      } else {
+        userMarker.setLatLng([latitude, longitude]);
+      }
+
+      // Calculate distance to Unschlittplatz
+      const distance = calculateDistance(
+        latitude, longitude,
+        UNSCHLITTPLATZ.lat, UNSCHLITTPLATZ.lng
+      );
+
+      // Update UI
+      document.getElementById('distance-info').classList.remove('hidden');
+      document.getElementById('distance-value').textContent = distance.toFixed(0);
+
+      // Check geofence
+      if (distance < UNSCHLITTPLATZ.radius) {
+        if (!geofenceTriggered) {
+          geofenceTriggered = true;
+          triggerGeofence();
+        }
+        document.getElementById('status-icon').textContent = '✅';
+        document.getElementById('status-title').textContent = 'Unschlittplatz erreicht!';
+        document.getElementById('status-text').textContent = 'Sie befinden sich am historischen Ort, wo Kaspar Hauser gefunden wurde.';
+      } else {
+        document.getElementById('status-icon').textContent = '📍';
+        document.getElementById('status-title').textContent = 'Gehen Sie zu Unschlittplatz';
+        document.getElementById('status-text').textContent = distance.toFixed(0) + ' m entfernt';
+      }
+
+      // Center map on user
+      if (!currentMap) initializeMap();
+      currentMap.setView([latitude, longitude], 15);
+    },
+    (error) => {
+      console.error('Geolocation error:', error);
+      alert('Fehler beim Abrufen des Standorts: ' + error.message);
+    },
+    { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+  );
+});
+
+// Trigger bot chat when geofence reached
+function triggerGeofence() {
+  document.getElementById('bot-chat-panel').classList.remove('hidden');
+  document.getElementById('enable-location-btn').classList.add('hidden');
+
+  // Send initial greeting from Kaspar
+  const greeting = 'Du bist endlich gekommen... Ich habe dich erwartet. Ich bin Kaspar Hauser. Fragst du dich, wie ich hierhergekommen bin?';
+  addChatMessage(greeting, 'bot');
+  chatHistory.push({ role: 'assistant', content: greeting });
+}
+
+// Add message to chat UI
+function addChatMessage(text, sender) {
+  const messagesDiv = document.getElementById('chat-messages');
+  const messageEl = document.createElement('div');
+  messageEl.className = `chat-message ${sender}`;
+  messageEl.textContent = text;
+  messagesDiv.appendChild(messageEl);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Send message to bot
+document.getElementById('send-btn')?.addEventListener('click', async () => {
+  const input = document.getElementById('chat-input');
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  // Add user message to UI and history
+  addChatMessage(message, 'user');
+  chatHistory.push({ role: 'user', content: message });
+  input.value = '';
+
+  // Get bot response
+  try {
+    const response = await fetch(BOT_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: message,
+        history: chatHistory
+      })
+    });
+
+    if (!response.ok) throw new Error('API error');
+
+    const data = await response.json();
+    const botMessage = data.response;
+
+    addChatMessage(botMessage, 'bot');
+    chatHistory.push({ role: 'assistant', content: botMessage });
+  } catch (error) {
+    console.error('Chat error:', error);
+    addChatMessage('Entschuldigung, ich kann nicht sprechen. Versuchen Sie es später.', 'bot');
+  }
+});
+
+// Allow Enter key to send message
+document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') {
+    document.getElementById('send-btn').click();
+  }
+});
+
+// Initialize map when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+  initializeMap();
+});
+
 // ========== CONSOLE MESSAGE ==========
 console.log(`
   🎭 KASPAR HAUSER QUEST

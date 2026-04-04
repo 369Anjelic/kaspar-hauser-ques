@@ -1,0 +1,352 @@
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                   KASPAR HAUSER QUEST - SYSTEM ARCHITECTURE                   ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+
+USER INTERFACE FLOW
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                         🌐 HOMEPAGE                                          │
+│                    http://localhost:8080                                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  HEADER (Sticky Navigation)                                         │   │
+│  │  └─ Logo: 🎭 KASPAR QUEST                                           │   │
+│  │  └─ Nav Links: Home | How It Works | FAQ                           │   │
+│  │  └─ Login Button                                                    │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                              │                                               │
+│                           [SCROLL]                                           │
+│                              ↓                                               │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  HERO SECTION                                                       │   │
+│  │  └─ Large Title                                                     │   │
+│  │  └─ Download Buttons (iOS / Android)                              │   │
+│  │  └─ Scroll Hint Animation                                          │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                              │                                               │
+│                           [SCROLL]                                           │
+│                              ↓                                               │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  ⭐ INTERACTIVE MAP SECTION (NEW!)                                  │   │
+│  │  ══════════════════════════════════════════════════════════════     │   │
+│  │  "🗺️ STARTEN SIE IHR ABENTEUER" (Start Your Adventure)             │   │
+│  │                                                                      │   │
+│  │  ┌──────────────────────────┐  ┌─────────────────────────────────┐│   │
+│  │  │    LEAFLET MAP           │  │   MAP INFO PANEL                ││   │
+│  │  │    (60% width)           │  │   (40% width)                   ││   │
+│  │  │                          │  │                                 ││   │
+│  │  │  🎴 OpenStreetMap        │  │  📍 Location Status:            ││   │
+│  │  │    - User Location (🔵)  │  │     ├─ Status Icon              ││   │
+│  │  │    - Unschlittplatz (🎭) │  │     ├─ Title + Description      ││   │
+│  │  │    - Geofence (dashed ⭕)│  │     └─ Distance Counter         ││   │
+│  │  │                          │  │                                 ││   │
+│  │  │  🧭 Map Controls:        │  │  [📍 Standort ermitteln Button] ││   │
+│  │  │    - Zoom In/Out         │  │                                 ││   │
+│  │  │    - Pan                 │  │  📬 Bot Chat Panel (Hidden):    ││   │
+│  │  │    - Attribution          │  │     ├─ Chat Header (Kaspar)    ││   │
+│  │  │                          │  │     ├─ Messages Area            ││   │
+│  │  │  Coordinates:            │  │     ├─ Input Field              ││   │
+│  │  │  49.4521°N, 11.0767°E    │  │     └─ Send Button              ││   │
+│  │  │                          │  │                                 ││   │
+│  │  └──────────────────────────┘  └─────────────────────────────────┘│   │
+│  │                                                                      │   │
+│  │  🔄 Real-Time Updates:                                             │   │
+│  │     GPS Tracking → Distance Calculation → Status Update           │   │
+│  │     Every 1-5 seconds                                             │   │
+│  │                                                                      │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                              │                                               │
+│                      [GEOFENCE TRIGGER]                                     │
+│                         Distance < 100m                                      │
+│                              ↓                                               │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  💬 CHAT INTERFACE APPEARS                                          │   │
+│  │                                                                      │   │
+│  │  🎭 Kaspar Hauser                                                   │   │
+│  │  Unschlittplatz - Wo es begann                                      │   │
+│  │  ─────────────────────────────────                                  │   │
+│  │  Bot Message: "Du bist endlich gekommen..."                        │   │
+│  │  User Message: "Wer bist du?"                                       │   │
+│  │  Bot Message: "Ich bin Kaspar Hauser..."                           │   │
+│  │                                                                      │   │
+│  │  [Input: Sprechen Sie mit Kaspar...] [Senden]                     │   │
+│  │                                                                      │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                              │                                               │
+│                           [SCROLL]                                           │
+│                              ↓                                               │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  HOW IT WORKS (6-step grid)                                         │   │
+│  │  FEATURES (6-card grid)                                            │   │
+│  │  STORY (Historical context)                                         │   │
+│  │  TESTIMONIALS (User reviews)                                        │   │
+│  │  DOWNLOAD CTA (Call-to-action)                                      │   │
+│  │  FAQ (Accordion)                                                    │   │
+│  │  FOOTER (Links + Copyright)                                         │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+TECHNICAL ARCHITECTURE
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─ FRONTEND (Browser) ────────────────────────────────────────────────────────┐
+│                                                                             │
+│  📱 index.html                                                             │
+│  ├─ Section: interactive-map                                              │
+│  ├─ Element: #leaflet-map (for Leaflet.js)                               │
+│  ├─ Element: #map-info-panel (status + chat)                             │
+│  └─ External: Leaflet.js CDN                                             │
+│                                                                             │
+│  🎨 styles.css                                                            │
+│  ├─ .interactive-map { background, padding }                             │
+│  ├─ .map-container { display: grid (2fr 1fr) }                           │
+│  ├─ .leaflet-map { height: 500px }                                       │
+│  ├─ .map-info-panel { padding, box-shadow }                              │
+│  ├─ .bot-chat-panel { flex container for chat }                          │
+│  ├─ .chat-messages { overflow auto, height 250px }                       │
+│  ├─ .chat-message.user { align right, blue bg }                          │
+│  ├─ .chat-message.bot { align left, gray bg, italic }                    │
+│  └─ @media (max-width: 768px) { single column, 350px map }               │
+│                                                                             │
+│  🔧 script.js                                                             │
+│  ├─ Constants:                                                            │
+│  │  ├─ UNSCHLITTPLATZ { lat, lng, radius }                               │
+│  │  └─ BOT_API_URL = "http://localhost:3000/chat"                        │
+│  │                                                                         │
+│  ├─ Global Variables:                                                     │
+│  │  ├─ currentMap (Leaflet instance)                                      │
+│  │  ├─ userMarker (user location marker)                                  │
+│  │  ├─ userLocation { lat, lng }                                          │
+│  │  ├─ chatHistory [] (for context)                                       │
+│  │  └─ geofenceTriggered (boolean)                                        │
+│  │                                                                         │
+│  ├─ Core Functions:                                                       │
+│  │  ├─ calculateDistance(lat1, lon1, lat2, lon2)                         │
+│  │  │  └─ Returns: distance in meters (Haversine)                        │
+│  │  │                                                                     │
+│  │  ├─ initializeMap()                                                    │
+│  │  │  ├─ L.map('#leaflet-map')                                          │
+│  │  │  ├─ L.tileLayer(OpenStreetMap)                                     │
+│  │  │  ├─ L.marker (Unschlittplatz)                                      │
+│  │  │  └─ L.circle (geofence)                                            │
+│  │  │                                                                     │
+│  │  ├─ triggerGeofence()                                                  │
+│  │  │  ├─ Show #bot-chat-panel                                           │
+│  │  │  ├─ Hide #enable-location-btn                                      │
+│  │  │  ├─ Add initial greeting message                                   │
+│  │  │  └─ Focus #chat-input                                              │
+│  │  │                                                                     │
+│  │  ├─ addChatMessage(text, sender)                                      │
+│  │  │  ├─ Create message element                                         │
+│  │  │  ├─ Add class (user/bot)                                           │
+│  │  │  ├─ Append to #chat-messages                                       │
+│  │  │  └─ Scroll to bottom                                               │
+│  │  │                                                                     │
+│  │  └─ Event Listeners:                                                   │
+│  │     ├─ navigator.geolocation.watchPosition()                          │
+│  │     ├─ #enable-location-btn.click()                                   │
+│  │     ├─ #send-btn.click()                                              │
+│  │     ├─ #chat-input.keypress (Enter)                                   │
+│  │     └─ DOMContentLoaded → initializeMap()                             │
+│  │                                                                         │
+│  └─ External Libraries:                                                   │
+│     └─ Leaflet.js 1.9.4 (via CDN)                                         │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                │
+                                │ HTTP Requests
+                                │ POST /chat
+                                │
+                                ↓
+┌─ BACKEND (Node.js Express) ────────────────────────────────────────────────┐
+│                                                                             │
+│  🖥️ server.js (Port 3000)                                                 │
+│  ├─ Express.js Setup                                                      │
+│  │  ├─ cors() - Enable cross-origin                                       │
+│  │  ├─ express.json() - JSON parsing                                      │
+│  │  └─ Listen on PORT 3000                                                │
+│  │                                                                         │
+│  ├─ Anthropic Claude SDK                                                  │
+│  │  ├─ Import: @anthropic-ai/sdk                                          │
+│  │  ├─ Authenticate: CLAUDE_API_KEY from .env                             │
+│  │  └─ Model: claude-sonnet-4-20250514                                    │
+│  │                                                                         │
+│  ├─ Kaspar System Prompt                                                  │
+│  │  ├─ Identity: "Du bist Kaspar Hauser"                                  │
+│  │  ├─ Background: History (1828 appearance, dungeon, death)              │
+│  │  ├─ Style: 2-4 sentences, poetic, philosophical                        │
+│  │  └─ Topics: Darkness, light, nature, horses, identity                 │
+│  │                                                                         │
+│  ├─ Endpoints:                                                            │
+│  │  ├─ GET / (health check)                                               │
+│  │  │  └─ Response: { status: "online", bot: "Kaspar", version: "1.0" }  │
+│  │  │                                                                     │
+│  │  └─ POST /chat (main endpoint)                                         │
+│  │     ├─ Request: { message, history }                                   │
+│  │     ├─ Process:                                                        │
+│  │     │  ├─ Validate message not empty                                   │
+│  │     │  ├─ Build messages array (history + new message)                 │
+│  │     │  ├─ Call client.messages.create()                                │
+│  │     │  │  ├─ model: "claude-sonnet-4-20250514"                         │
+│  │     │  │  ├─ max_tokens: 500                                           │
+│  │     │  │  ├─ system: KASPAR_SYSTEM (persona)                           │
+│  │     │  │  └─ messages: [...history, user message]                      │
+│  │     │  └─ Extract response text                                        │
+│  │     └─ Response: { response: "Kaspar's reply" }                        │
+│  │                                                                         │
+│  └─ Error Handling:                                                       │
+│     ├─ 400 - No message provided                                          │
+│     └─ 500 - API error with details                                       │
+│                                                                             │
+│  📦 Dependencies:                                                          │
+│  ├─ express (web framework)                                               │
+│  ├─ cors (cross-origin)                                                   │
+│  ├─ dotenv (environment vars)                                             │
+│  └─ @anthropic-ai/sdk (Claude API)                                        │
+│                                                                             │
+│  🔑 .env Configuration:                                                   │
+│  ├─ CLAUDE_API_KEY=sk-ant-xxxxx (required)                                │
+│  └─ PORT=3000 (default)                                                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                │
+                                │ API Response
+                                │ { response: "..." }
+                                │
+                                ↓
+┌─ EXTERNAL APIS ────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  🧠 Anthropic Claude API                                                   │
+│  ├─ Endpoint: api.anthropic.com                                            │
+│  ├─ Model: claude-sonnet-4-20250514                                        │
+│  ├─ Token Limit: 500 tokens per response                                   │
+│  ├─ System Prompt: Kaspar Hauser persona                                   │
+│  ├─ Chat History: Maintains conversation context                           │
+│  └─ Response Time: ~1-2 seconds                                            │
+│                                                                             │
+│  🗺️ OpenStreetMap (via Leaflet)                                            │
+│  ├─ Tile Server: tile.openstreetmap.org                                    │
+│  ├─ Coverage: World-wide (free)                                            │
+│  ├─ Attribution: Required by license                                       │
+│  └─ Cached: After first load                                              │
+│                                                                             │
+│  🌍 Browser Geolocation (Device GPS)                                       │
+│  ├─ API: navigator.geolocation.watchPosition()                             │
+│  ├─ Accuracy: High accuracy mode enabled                                   │
+│  ├─ Frequency: Device-dependent (1-5 seconds)                              │
+│  ├─ Fallback: GPS, WiFi, cellular networks                                │
+│  └─ Privacy: User must grant permission                                    │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+DATA FLOW - USER INTERACTION
+═══════════════════════════════════════════════════════════════════════════════
+
+USER CLICKS "📍 Standort ermitteln"
+        ↓
+[Browser requests geolocation permission]
+        ↓
+USER GRANTS PERMISSION
+        ↓
+[navigator.geolocation.watchPosition() starts]
+        ↓
+[EVERY 1-5 SECONDS:]
+┌─────────────────────────────────────
+│ Get current position: (lat, lng)
+│ Calculate distance to Unschlittplatz
+│ Update distance in UI
+│ Check: distance < 100m?
+└─────────────────────────────────────
+        ↓
+    [YES - Geofence triggered!]
+        ↓
+[Show bot chat panel]
+[Hide location button]
+[Send initial greeting from Kaspar]
+        ↓
+USER TYPES MESSAGE & CLICKS SEND
+        ↓
+[Frontend adds message to chat UI]
+[Frontend creates request:]
+  POST to http://localhost:3000/chat
+  Body: {
+    message: "Wer bist du?",
+    history: [{role: "assistant", content: "..."}, ...]
+  }
+        ↓
+[Backend receives request]
+[Build messages array with history + new message]
+[Call Claude API with Kaspar system prompt]
+        ↓
+[Claude API processes]
+[Returns Kaspar's response]
+        ↓
+[Backend returns to frontend:]
+  { response: "Ich bin Kaspar Hauser..." }
+        ↓
+[Frontend displays bot message in chat]
+[Frontend adds to history for next request]
+[User can reply again]
+        ↓
+[CONVERSATION CONTINUES...]
+
+
+GEOFENCING ALGORITHM DETAIL
+═══════════════════════════════════════════════════════════════════════════════
+
+HAVERSINE DISTANCE CALCULATION:
+
+Formula:
+  a = sin²(Δφ/2) + cos(φ1) × cos(φ2) × sin²(Δλ/2)
+  c = 2 × atan2(√a, √(1−a))
+  d = R × c
+
+Variables:
+  φ1, φ2 = latitudes in radians
+  Δφ = latitude difference
+  Δλ = longitude difference
+  R = 6,371,000 meters (Earth radius)
+
+JavaScript Implementation (script.js):
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+
+Accuracy: ±0.5% for typical distances
+
+
+RESPONSIVE DESIGN BREAKDOWN
+═══════════════════════════════════════════════════════════════════════════════
+
+DESKTOP (>1200px):
+  .map-container: grid-template-columns: 2fr 1fr
+  Layout: Map (60%) | Panel (40%)
+  .leaflet-map height: 500px
+  Result: Side-by-side view
+
+TABLET (768px - 1199px):
+  .map-container: grid-template-columns: 1fr
+  Layout: Full width sections
+  .leaflet-map height: 400px
+  Result: Stacked vertically
+
+MOBILE (<768px):
+  .map-container: grid-template-columns: 1fr
+  Layout: Full width, optimized
+  .leaflet-map height: 350px
+  Result: Touch-friendly interface
+
+
+═══════════════════════════════════════════════════════════════════════════════
+                    Ready for deployment! 🚀
+═══════════════════════════════════════════════════════════════════════════════

@@ -10,6 +10,7 @@
   <title>Kaspar Hauser Quest - Das Geheimnis wird zum Spiel</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -40,6 +41,41 @@
       </div>
       <p class="small-text">Kostenlos spielbar | Keine Werbung | DSGVO-konform</p>
       <div class="scroll-hint">⬇️ Scroll down</div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MAP -->
+  <section id="interactive-map" class="interactive-map">
+    <div class="container">
+      <h2>🗺️ STARTEN SIE IHR ABENTEUER</h2>
+      <div class="map-container">
+        <div id="leaflet-map" class="leaflet-map"></div>
+        <div class="map-info-panel">
+          <div class="location-status">
+            <div id="status-icon">📍</div>
+            <div>
+              <h3 id="status-title">Geolocation aktivieren</h3>
+              <p id="status-text">Klicken Sie auf "Standort ermitteln" um zu beginnen</p>
+              <div id="distance-info" class="distance-info hidden">
+                <p>Entfernung zu Unschlittplatz: <span id="distance-value">--</span> m</p>
+              </div>
+            </div>
+          </div>
+          <button id="enable-location-btn" class="btn-primary">📍 Standort ermitteln</button>
+
+          <div id="bot-chat-panel" class="bot-chat-panel hidden">
+            <div class="chat-header">
+              <h3>🎭 Kaspar Hauser</h3>
+              <p class="location-name">Unschlittplatz - Wo es begann</p>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-input-area">
+              <input type="text" id="chat-input" placeholder="Sprechen Sie mit Kaspar..." />
+              <button id="send-btn" class="btn-primary">Senden</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -242,6 +278,7 @@
     </div>
   </footer>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <script src="/script.js"></script>
 </body>
 </html>
