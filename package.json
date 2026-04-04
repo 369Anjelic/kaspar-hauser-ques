@@ -1,0 +1,14 @@
+{
+  "name": "kaspar-hauser-quest",
+  "version": "1.0.0",
+  "description": "Das größte Geheimnis Deutschlands - Interactive Website",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python -m http.server 8080",
+    "start": "python -m http.server 3000",
+    "build": "echo 'Static site - no build needed'"
+  },
+  "keywords": ["kaspar", "hauser", "quest", "nürnberg"],
+  "author": "Unwritten Studio",
+  "license": "MIT"
+}
