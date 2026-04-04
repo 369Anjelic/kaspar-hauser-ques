@@ -1,338 +1,247 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kaspar Hauser - Interactive App</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Kaspar Hauser Quest - Location-based Adventure Game in Nürnberg">
+  <meta name="keywords" content="Kaspar Hauser, GPS Game, Adventure, Nürnberg, Interactive">
+  <meta property="og:title" content="Kaspar Hauser Quest - Das Geheimnis wird zum Spiel">
+  <meta property="og:description" content="Löse das größte Rätsel Deutschlands!">
+  <title>Kaspar Hauser Quest - Das Geheimnis wird zum Spiel</title>
 
-        :root {
-            --blue: #2563eb;
-            --dark: #0f0f0f;
-            --light: #f5f5f5;
-            --text: #333;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: white;
-            height: 100vh;
-            overflow: hidden;
-        }
-
-        .app-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .app-header {
-            background: linear-gradient(135deg, var(--blue) 0%, #1d4ed8 100%);
-            color: white;
-            padding: 1.5rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);
-        }
-
-        .app-header h1 {
-            font-size: 1.5rem;
-        }
-
-        .auth-section {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-        }
-
-        .auth-section input {
-            padding: 0.6rem 1rem;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.9rem;
-        }
-
-        .auth-section button {
-            background: white;
-            color: var(--blue);
-            border: none;
-            padding: 0.6rem 1.2rem;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .auth-section button:hover {
-            background: #f0f0f0;
-        }
-
-        .main-content {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .map-section {
-            flex: 1;
-            padding: 1.5rem;
-            border-right: 1px solid #e5e5e5;
-        }
-
-        .map-section h3 {
-            margin-bottom: 1rem;
-            color: var(--text);
-        }
-
-        #map {
-            width: 100%;
-            height: calc(100% - 3rem);
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        }
-
-        .chat-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            padding: 1.5rem;
-            background: white;
-        }
-
-        .chat-section h3 {
-            margin-bottom: 1rem;
-            color: var(--text);
-        }
-
-        .messages {
-            flex: 1;
-            overflow-y: auto;
-            margin-bottom: 1rem;
-            padding-right: 0.5rem;
-        }
-
-        .messages::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .messages::-webkit-scrollbar-thumb {
-            background: var(--blue);
-            border-radius: 3px;
-        }
-
-        .message {
-            margin-bottom: 0.8rem;
-            padding: 1rem;
-            border-radius: 8px;
-            max-width: 90%;
-            animation: slideIn 0.3s ease-out;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .message.kaspar {
-            background: #f0f0f0;
-            color: var(--text);
-            align-self: flex-start;
-        }
-
-        .message.user {
-            background: var(--blue);
-            color: white;
-            margin-left: auto;
-            text-align: right;
-        }
-
-        .input-section {
-            display: flex;
-            gap: 0.8rem;
-        }
-
-        .input-section textarea {
-            flex: 1;
-            padding: 0.75rem;
-            border: 1px solid #e5e5e5;
-            border-radius: 6px;
-            font-family: inherit;
-            font-size: 0.95rem;
-            resize: none;
-            max-height: 80px;
-        }
-
-        .input-section textarea:focus {
-            outline: none;
-            border-color: var(--blue);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .input-section button {
-            background: var(--blue);
-            color: white;
-            border: none;
-            padding: 0.75rem 1.5rem;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .input-section button:hover {
-            background: #1d4ed8;
-        }
-
-        @media (max-width: 1024px) {
-            .main-content {
-                flex-direction: column;
-            }
-
-            .map-section {
-                border-right: none;
-                border-bottom: 1px solid #e5e5e5;
-                min-height: 40%;
-            }
-
-            .chat-section {
-                min-height: 60%;
-            }
-
-            #map {
-                height: calc(100% - 3rem);
-            }
-        }
-    </style>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Header -->
-        <div class="app-header">
-            <h1>🎭 Kaspar Hauser</h1>
-            <div class="auth-section">
-                <input type="email" id="email" placeholder="E-Mail" value="test@example.com">
-                <input type="password" id="password" placeholder="Passwort" value="demo" style="width: 120px;">
-                <button onclick="login()">Login</button>
-            </div>
-        </div>
-
-        <!-- Main Content -->
-        <div class="main-content">
-            <!-- Map -->
-            <div class="map-section">
-                <h3>🗺️ Nürnberg Map</h3>
-                <div id="map"></div>
-            </div>
-
-            <!-- Chat -->
-            <div class="chat-section">
-                <h3>💬 Chat mit Kaspar</h3>
-                <div class="messages" id="messages">
-                    <div class="message kaspar">
-                        <p>Grüße, Fremder. Ich bin Kaspar Hauser. Was möchtest du erfahren?</p>
-                    </div>
-                </div>
-                <div class="input-section">
-                    <textarea id="chat-input" placeholder="Deine Nachricht..." rows="2"></textarea>
-                    <button onclick="sendMessage()">Senden</button>
-                </div>
-            </div>
-        </div>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="container header-flex">
+      <div class="logo">🎭 KASPAR QUEST</div>
+      <nav class="nav">
+        <a href="#home">Home</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="cta-header">
+        <button class="btn-secondary">Login</button>
+      </div>
     </div>
+  </header>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script>
-        let map = null;
-        let userMarker = null;
+  <!-- HERO SECTION -->
+  <section id="hero" class="hero">
+    <div class="container hero-content">
+      <h1>🎭 KASPAR HAUSER QUEST</h1>
+      <p class="subtitle">Das größte Geheimnis Deutschlands wird zum interaktiven Abenteuer</p>
+      <p class="tagline">1828: Ein Mysterium taucht auf | 2024: Du löst das Rätsel</p>
+      <div class="cta-buttons">
+        <button class="btn-primary" id="download-ios">🍎 Download iOS</button>
+        <button class="btn-primary" id="download-android">🤖 Download Android</button>
+      </div>
+      <p class="small-text">Kostenlos spielbar | Keine Werbung | DSGVO-konform</p>
+      <div class="scroll-hint">⬇️ Scroll down</div>
+    </div>
+  </section>
 
-        function initMap() {
-            if (map) return;
+  <!-- HOW IT WORKS -->
+  <section id="how-it-works" class="how-it-works">
+    <div class="container">
+      <h2>🎮 SO FUNKTIONIERT DAS SPIEL</h2>
+      <div class="steps-grid">
+        <div class="step-box">
+          <div class="step-icon">👤</div>
+          <h3>Step 1: Login</h3>
+          <p>Erstelle Account oder Sign-In</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🗺️</div>
+          <h3>Step 2: Map</h3>
+          <p>Öffne die Karte mit GPS</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🚶</div>
+          <h3>Step 3: Walk</h3>
+          <p>Laufe zu einer Location</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🎭</div>
+          <h3>Step 4: Trigger</h3>
+          <p>Kaspar Dialog startet</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">💬</div>
+          <h3>Step 5: Chat</h3>
+          <p>Antworte Kaspar (Voice/Text)</p>
+        </div>
+        <div class="step-box">
+          <div class="step-icon">🏆</div>
+          <h3>Step 6: Reward</h3>
+          <p>+25 Punkte! Rank Update</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            map = L.map('map').setView([49.4521, 11.0767], 13);
+  <!-- FEATURES -->
+  <section id="features" class="features">
+    <div class="container">
+      <h2>✨ WARUM KASPAR QUEST?</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🗺️</div>
+          <h3>Echte Locations</h3>
+          <p>10 Orte in Nürnberg mit GPS-Tracking</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <h3>AI-Powered Kaspar</h3>
+          <p>Claude AI generiert dynamische Antworten</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎙️</div>
+          <h3>Voice Interaction</h3>
+          <p>Sprich mit Kaspar (Deepgram + ElevenLabs)</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧩</div>
+          <h3>Rätsel & Quiz</h3>
+          <p>3 Rätsel-Typen mit progressiver Schwierigkeit</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🏆</div>
+          <h3>Leaderboard</h3>
+          <p>Kompetitiver Spielmodus mit Rankings</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📈</div>
+          <h3>Progression</h3>
+          <p>10 Locations freischalten + Achievements</p>
+          <a href="#" class="learn-more">Learn more →</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© OpenStreetMap',
-                maxZoom: 19
-            }).addTo(map);
+  <!-- STORY -->
+  <section id="story" class="story">
+    <div class="container">
+      <h2>📖 WER WAR KASPAR HAUSER?</h2>
+      <div class="story-content">
+        <div class="story-text">
+          <p><strong>26. Mai 1828:</strong> Ein junger Mann erscheint auf dem Unschlittplatz in Nürnberg. Er kann kaum sprechen, trägt zerrissene Kleidung und scheint die Welt nicht zu kennen.</p>
+          <p><strong>THE MYSTERY:</strong> Woher kommt er? Wer sind seine Eltern? War er ein illegitimer Prinz, der in einem dunklen Verlies aufgewachsen ist?</p>
+          <p><strong>THE INVESTIGATION:</strong> Gelehrte, Adelige und Bürger interessieren sich für sein Schicksal. Er lernt schnell Lesen und Schreiben, doch seine Vergangenheit bleibt geheim.</p>
+          <p><strong>THE TRAGEDY:</strong> 14. Dezember 1833: Kaspar wird in Ansbach ermordet. Die Frage bleibt: WER HAT IHN GETÖTET? UND WARUM?</p>
+          <p class="highlight">→ JETZT KANNST DU DAS RÄTSEL LÖSEN!</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            L.marker([49.4521, 11.0767])
-                .bindPopup('<b>🎭 Marienplatz</b><br>Kaspar Hausers Erscheinungsort')
-                .addTo(map);
+  <!-- TESTIMONIALS -->
+  <section id="testimonials" class="testimonials">
+    <div class="container">
+      <h2>⭐ WAS SPIELER SAGEN</h2>
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <p>"Ich bin Historie-Nerd und das ist exakt das Spiel, das ich immer gesucht habe!"</p>
+          <p class="author">- Max, Nürnberg</p>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <p>"Die Voice-Interaction macht das Spielerlebnis so immersiv. Ich liebe es!"</p>
+          <p class="author">- Sarah, Berlin</p>
+        </div>
+        <div class="testimonial-card">
+          <div class="stars">⭐⭐⭐⭐⭐</div>
+          <p>"Endlich ein Spiel, das Bildung und Entertainment verbindet. Meine Schulklasse liebt es!"</p>
+          <p class="author">- Prof. Schmidt</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            // Simulate user location
-            const userLat = 49.45 + Math.random() * 0.02;
-            const userLon = 11.07 + Math.random() * 0.02;
+  <!-- DOWNLOAD CTA -->
+  <section id="download" class="download">
+    <div class="container">
+      <h2>📲 JA, ICH MÖCHTE SPIELEN!</h2>
+      <div class="download-buttons">
+        <button class="btn-large">🍎 Download iOS</button>
+        <button class="btn-large">🤖 Download Android</button>
+      </div>
+      <p>oder <a href="#">🌐 Web-Version spielen</a></p>
+    </div>
+  </section>
 
-            userMarker = L.circleMarker([userLat, userLon], {
-                radius: 8,
-                fillColor: '#2563eb',
-                color: '#fff',
-                weight: 3,
-                opacity: 1,
-                fillOpacity: 0.9
-            }).bindPopup('📍 Du bist hier').addTo(map);
-        }
+  <!-- FAQ -->
+  <section id="faq" class="faq">
+    <div class="container">
+      <h2>❓ HÄUFIG GESTELLTE FRAGEN</h2>
+      <div class="accordion">
+        <div class="accordion-item">
+          <button class="accordion-header">Q: Kostet das Spiel etwas?</button>
+          <div class="accordion-content">
+            <p>Kostenlos spielbar! Optional: Premium für €2.99/Monat (Ad-Free)</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header">Q: Brauche ich Internet?</button>
+          <div class="accordion-content">
+            <p>Ja - GPS + API benötigen Connection</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header">Q: Nur Nürnberg oder auch andere Städte?</button>
+          <div class="accordion-content">
+            <p>Start mit Nürnberg. 2025: München, Berlin, Hamburg geplant</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header">Q: Wie lange dauert es?</button>
+          <div class="accordion-content">
+            <p>~4-6 Wochen täglich. Speedrun: 2 Wochen möglich</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header">Q: Kann ich mit Freunden spielen?</button>
+          <div class="accordion-content">
+            <p>Leaderboard + Add Friends Feature. Koop-Missions geplant für 2.0</p>
+          </div>
+        </div>
+        <div class="accordion-item">
+          <button class="accordion-header">Q: Datenschutz?</button>
+          <div class="accordion-content">
+            <p>Nur GPS + Email + Punkte. DSGVO-konform. Kein Tracking zu Dritten</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-        function login() {
-            const email = document.getElementById('email').value;
-            if (email) {
-                initMap();
-                addMessage('Willkommen! Schön dich zu treffen.', 'kaspar');
-            }
-        }
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <p>© 2024 Unwritten Studio. All Rights Reserved.</p>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a> |
+        <a href="#">Terms</a> |
+        <a href="#">Contact</a>
+      </div>
+      <div class="social-links">
+        <a href="#">GitHub</a> |
+        <a href="#">Twitter</a> |
+        <a href="#">Instagram</a>
+      </div>
+      <p>contact@unwritten.de</p>
+    </div>
+  </footer>
 
-        function sendMessage() {
-            const input = document.getElementById('chat-input');
-            const text = input.value.trim();
-
-            if (!text) return;
-
-            addMessage(text, 'user');
-            input.value = '';
-
-            // Simulate Kaspar response
-            setTimeout(() => {
-                const responses = [
-                    '🎭 Deine Frage beschäftigt mich... Das Dunkel in mir spricht davon.',
-                    '💭 Interessant... Erinnerungen wie Schatten in einem Verlies.',
-                    '🌙 Die Natur außerhalb... sie ist so fremd und wunderbar.',
-                    '🐴 Weißt du, nur mein Pferd verstand mich wirklich.',
-                    '🔐 Mein Geheimnis bleibt. Selbst ich weiß nicht, wer ich bin.'
-                ];
-                const response = responses[Math.floor(Math.random() * responses.length)];
-                addMessage(response, 'kaspar');
-            }, 800);
-        }
-
-        function addMessage(text, sender) {
-            const messagesDiv = document.getElementById('messages');
-            const msgDiv = document.createElement('div');
-            msgDiv.className = `message ${sender}`;
-            msgDiv.textContent = text;
-            messagesDiv.appendChild(msgDiv);
-            messagesDiv.scrollTop = messagesDiv.scrollHeight;
-        }
-
-        // Auto-init on load
-        window.addEventListener('load', () => {
-            initMap();
-        });
-
-        // Send on Enter
-        document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendMessage();
-            }
-        });
-    </script>
+  <script src="/script.js"></script>
 </body>
 </html>
