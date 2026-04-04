@@ -1,27 +1,32 @@
 {
   "version": 2,
   "name": "kaspar-hauser-quest",
-  "buildCommand": "echo 'Static site - no build needed'",
-  "devCommand": "python -m http.server 3000",
   "public": true,
-  "functions": {},
-  "env": {},
-  "regions": ["cdg1"],
+  "buildCommand": "echo 'Static site'",
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/styles.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    },
+    {
+      "source": "/script.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
+    }
+  ],
   "routes": [
     {
-      "src": "/styles.css",
-      "headers": {
-        "Cache-Control": "public, max-age=3600"
-      }
-    },
-    {
-      "src": "/script.js",
-      "headers": {
-        "Cache-Control": "public, max-age=3600"
-      }
-    },
-    {
-      "src": "/(?!.*(js|css|svg|png|jpg|ico)).*",
+      "src": "/(.*)",
       "dest": "/index.html"
     }
   ]
