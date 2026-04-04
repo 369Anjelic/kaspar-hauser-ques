@@ -10,6 +10,7 @@
   <title>Kaspar Hauser Quest - Das Geheimnis wird zum Spiel</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -23,7 +24,7 @@
         <a href="#faq">FAQ</a>
       </nav>
       <div class="cta-header">
-        <button class="btn-secondary">Login</button>
+        <button class="btn-secondary" id="login-btn">Login</button>
       </div>
     </div>
   </header>
@@ -40,6 +41,48 @@
       </div>
       <p class="small-text">Kostenlos spielbar | Keine Werbung | DSGVO-konform</p>
       <div class="scroll-hint">⬇️ Scroll down</div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE MAP SECTION -->
+  <section id="interactive-map" class="interactive-map">
+    <div class="container">
+      <h2>🗺️ INTERAKTIVE KARTE & GEOFENCING</h2>
+      <div class="map-container">
+        <div class="leaflet-map" id="leaflet-map"></div>
+
+        <div class="map-info-panel">
+          <div class="location-status">
+            <div id="status-icon" style="font-size: 2rem; line-height: 1;">📍</div>
+            <div>
+              <h3 id="status-title">Gehen Sie zu Unschlittplatz</h3>
+              <p id="status-text">Aktivieren Sie die Standortverfolgung</p>
+            </div>
+          </div>
+
+          <div id="distance-info" class="distance-info hidden">
+            <p>📍 Entfernung: <strong id="distance-value">--</strong>m</p>
+          </div>
+
+          <button id="enable-location-btn" class="btn-primary">📍 Standort aktivieren</button>
+
+          <div id="bot-chat-panel" class="bot-chat-panel hidden">
+            <div class="chat-header">
+              <h3>💬 Kaspar Hauser</h3>
+              <p class="location-name">Unschlittplatz</p>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+              <div class="chat-message bot">
+                <p>Grüße, Fremder. Ich bin Kaspar Hauser...</p>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" id="chat-input" placeholder="Deine Nachricht..." />
+              <button id="send-btn" class="btn-primary">Senden</button>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -242,6 +285,7 @@
     </div>
   </footer>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="/script.js"></script>
 </body>
 </html>
