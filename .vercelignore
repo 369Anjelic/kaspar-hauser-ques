@@ -1,0 +1,7 @@
+# Documentation files (not needed in production)
+*.md
+*.txt
+*.bat
+node_modules
+.git
+.gitignore
