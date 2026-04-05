@@ -1006,6 +1006,7 @@ const UNSCHLITTPLATZ = { lat: 49.4521, lng: 11.0767, radius: 100 };
 let currentMap = null;
 let userMarker = null;
 let geofenceTriggered = false;
+let chatHistory = [];
 
 function calculateDistance(lat1, lon1, lat2, lon2) {
   const R = 6371000;
@@ -1068,28 +1069,70 @@ document.getElementById('enable-location-btn')?.addEventListener('click', () => 
   });
 });
 
-function sendMessage() {
+async function sendMessage() {
   const input = document.getElementById('chat-input');
   const msg = input.value.trim();
   if (!msg) return;
+
   const messagesDiv = document.getElementById('chat-messages');
   const userEl = document.createElement('div');
   userEl.className = 'chat-message user';
-  userEl.textContent = msg;
+  userEl.innerHTML = `<p>${msg}</p>`;
   messagesDiv.appendChild(userEl);
   input.value = '';
-  setTimeout(() => {
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  // Add to history
+  chatHistory.push({ role: 'user', content: msg });
+
+  try {
+    // Show loading indicator
     const botEl = document.createElement('div');
     botEl.className = 'chat-message bot';
-    botEl.textContent = 'Das ist eine interessante Frage... 🎭';
+    botEl.innerHTML = '<p>Kaspar denkt nach... 🎭</p>';
     messagesDiv.appendChild(botEl);
     messagesDiv.scrollTop = messagesDiv.scrollHeight;
-  }, 500);
+
+    // Call Bot API
+    const response = await fetch('/api/bot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: msg, history: chatHistory })
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.response) {
+      // Remove loading indicator
+      messagesDiv.removeChild(botEl);
+
+      // Add bot response
+      const responseEl = document.createElement('div');
+      responseEl.className = 'chat-message bot';
+      responseEl.innerHTML = `<p>${data.response}</p>`;
+      messagesDiv.appendChild(responseEl);
+
+      // Add to history
+      chatHistory.push({ role: 'assistant', content: data.response });
+    } else {
+      botEl.innerHTML = `<p>❌ Fehler: ${data.error || 'Verbindung fehlgeschlagen'}</p>`;
+    }
+  } catch (error) {
+    console.error('Chat Fehler:', error);
+    const errorEl = document.createElement('div');
+    errorEl.className = 'chat-message bot';
+    errorEl.innerHTML = `<p>❌ Verbindungsfehler. Stelle sicher, dass die API konfiguriert ist.</p>`;
+    messagesDiv.appendChild(errorEl);
+  }
+
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
 }
 
 document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
   if (e.key === 'Enter') sendMessage();
 });
+
+document.getElementById('send-btn')?.addEventListener('click', sendMessage);
 
 document.addEventListener('DOMContentLoaded', () => {
   initMap();
