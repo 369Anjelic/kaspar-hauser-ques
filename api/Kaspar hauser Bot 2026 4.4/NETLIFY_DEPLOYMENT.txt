@@ -1,0 +1,197 @@
+========================================================
+  NETLIFY DEPLOYMENT - KASPAR HAUSER BOT
+========================================================
+
+DIESE DATEI: KASPAR_NETLIFY.html
+LIVE VERSION: https://kaspar-hauser.netlify.app
+
+
+═══════════════════════════════════════════════════════
+SCHRITT 1: API-Key einfügen
+═══════════════════════════════════════════════════════
+
+1. Öffne KASPAR_NETLIFY.html in einem Editor
+
+2. Finde Zeile 309:
+   const API_KEY = 'DEINEN_API_KEY_HIER_EINFÜGEN';
+
+3. Ersetze mit deinem echten Claude API-Key:
+   const API_KEY = 'sk-ant-api03-...dein-key...';
+
+4. Speichern (Strg+S)
+
+
+═══════════════════════════════════════════════════════
+SCHRITT 2: Lokal testen
+═══════════════════════════════════════════════════════
+
+Doppelklick auf KASPAR_NETLIFY.html
+
+→ Öffnet im Browser
+→ Stelle eine Frage
+→ Kaspar antwortet = ✅ Funktioniert!
+
+
+═══════════════════════════════════════════════════════
+SCHRITT 3: Auf Netlify deployen
+═══════════════════════════════════════════════════════
+
+OPTION A - Drag & Drop (EINFACH):
+
+1. Gehe zu: https://app.netlify.com/drop
+
+2. Ziehe KASPAR_NETLIFY.html in den Upload-Bereich
+   (umbenennen zu index.html VOR dem Upload!)
+
+3. Warte 10 Sekunden
+
+4. ✅ LIVE! Du bekommst eine URL wie:
+   https://dein-bot-name.netlify.app
+
+
+OPTION B - Git Integration:
+
+1. Gehe zu deinem GitHub Repository
+
+2. Kopiere KASPAR_NETLIFY.html rein
+
+3. Benenne um zu: index.html
+
+4. Push to GitHub:
+   git add index.html
+   git commit -m "Netlify Version"
+   git push origin main
+
+5. Gehe zu Netlify Dashboard
+
+6. "New site from Git" → GitHub → Dein Repo
+
+7. Deploy!
+
+
+═══════════════════════════════════════════════════════
+⚠️ WICHTIG - SICHERHEIT
+═══════════════════════════════════════════════════════
+
+ACHTUNG: API-Key ist im Frontend sichtbar!
+
+Das bedeutet:
+❌ Jeder kann den Key im Browser sehen (F12 → Sources)
+❌ Key kann missbraucht werden
+❌ Deine API-Kosten könnten explodieren
+
+NUR OK FÜR:
+✅ Demos
+✅ Persönliche Projekte
+✅ Temporäre Tests
+
+FÜR PRODUCTION:
+✅ Nutze die Backend-Version (server.js)
+✅ Key bleibt auf dem Server
+✅ Sicherer & professioneller
+
+
+═══════════════════════════════════════════════════════
+ZWEI VERSIONEN ERKLÄRT
+═══════════════════════════════════════════════════════
+
+NETLIFY-VERSION (Single File):
++ Einfach zu deployen
++ Kein Backend nötig
++ Drag & Drop
+- API-Key exposed
+- Nicht für Production
+
+BACKEND-VERSION (server.js + index_NEU.html):
++ API-Key sicher
++ Production-ready
++ Erweiterbarer
+- Braucht Server
+- Komplexer Setup
+
+
+═══════════════════════════════════════════════════════
+UPDATE AUF NETLIFY
+═══════════════════════════════════════════════════════
+
+Wenn du Änderungen machst:
+
+1. KASPAR_NETLIFY.html bearbeiten
+
+2. Speichern
+
+3. Zu Netlify Dashboard
+
+4. "Deploys" → "Drag and drop"
+
+5. Neue Version hochziehen
+
+6. Warte 10 Sek
+
+7. ✅ Updated!
+
+
+═══════════════════════════════════════════════════════
+PERSONALISIERUNG
+═══════════════════════════════════════════════════════
+
+System Prompt ändern (Zeile 313-318):
+
+const kasparSystemPrompt = `Du bist [NEUE ROLLE].
+
+[DEINE ANWEISUNGEN]`;
+
+Beispiele siehe: BOT_PERSONALISIERUNG.txt
+
+
+═══════════════════════════════════════════════════════
+TROUBLESHOOTING
+═══════════════════════════════════════════════════════
+
+Problem: "API Error: 401"
+Lösung: API-Key ist falsch oder ungültig
+        → Erstelle neuen Key in Claude Console
+
+Problem: "API Error: 403"  
+Lösung: Key hat keine Credits mehr
+        → Prüfe Billing in Claude Console
+
+Problem: Bot antwortet nicht
+Lösung: Browser Console öffnen (F12)
+        → Schaue nach Fehlern
+        → Meistens API-Key Problem
+
+
+═══════════════════════════════════════════════════════
+CUSTOM DOMAIN
+═══════════════════════════════════════════════════════
+
+Eigene Domain wie kaspar-hauser.de:
+
+1. Netlify Dashboard → Site Settings
+
+2. Domain Management → "Add custom domain"
+
+3. Domain eingeben (z.B. kaspar-hauser.de)
+
+4. DNS bei deinem Domain-Provider anpassen
+
+5. Warte auf DNS Propagation (bis zu 48h)
+
+6. ✅ LIVE unter deiner Domain!
+
+
+═══════════════════════════════════════════════════════
+FERTIG!
+═══════════════════════════════════════════════════════
+
+Du hast jetzt:
+✅ Netlify-ready Single-File Bot
+✅ Gleicher Look wie https://kaspar-hauser.netlify.app
+✅ Deployment in 2 Minuten
+
+ABER DENK DRAN:
+⚠️ API-Key ist exposed - nur für Demos!
+✅ Für Production → Backend-Version nutzen
+
+Made with 🎭 by Unwritten Studio

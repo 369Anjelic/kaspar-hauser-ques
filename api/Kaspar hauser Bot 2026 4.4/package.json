@@ -1,0 +1,22 @@
+{
+  "name": "kaspar-hauser-bot",
+  "version": "1.0.0",
+  "description": "🎭 Kaspar Hauser AI Chat Bot mit Claude API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "keywords": ["kaspar-hauser", "claude", "chatbot", "ai"],
+  "author": "Unwritten Studio",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.74.0",
+    "cors": "^2.8.5",
+    "dotenv": "^17.3.1",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

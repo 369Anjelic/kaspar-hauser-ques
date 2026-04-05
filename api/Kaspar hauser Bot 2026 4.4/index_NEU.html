@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎭 Kaspar Hauser Bot</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue: #3987b8;
+            --black: #3e4447;
+            --light-gray: #f4f5f5;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 300;
+        }
+
+        body {
+            background: var(--white);
+            color: var(--black);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            height: 100vh;
+            gap: 0;
+        }
+
+        .sidebar {
+            background: var(--white);
+            padding: 2.5rem 2rem;
+            border-right: 1px solid rgba(57, 135, 184, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--blue);
+            margin-bottom: 2rem;
+            letter-spacing: -0.5px;
+        }
+
+        .knowledge-card {
+            background: var(--light-gray);
+            border-left: 3px solid var(--blue);
+            padding: 1.4rem;
+            margin-bottom: 1.2rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            line-height: 1.7;
+        }
+
+        .card-label {
+            display: block;
+            color: var(--blue);
+            font-weight: 600;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+            letter-spacing: 0.8px;
+        }
+
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3987b8 0%, #2a5a8f 100%);
+            color: var(--white);
+            padding: 2.5rem 3rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 0 0 0.5rem 0;
+            letter-spacing: -0.3px;
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            font-weight: 300;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2.5rem 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: linear-gradient(to bottom, var(--white) 0%, var(--light-gray) 100%);
+        }
+
+        .message {
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 60%;
+            padding: 1.1rem 1.3rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            word-wrap: break-word;
+            font-weight: 400;
+        }
+
+        .message.bot .bubble {
+            background: var(--light-gray);
+            color: var(--black);
+            border-left: 3px solid var(--blue);
+        }
+
+        .message.user .bubble {
+            background: var(--blue);
+            color: var(--white);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 1rem;
+            padding: 2rem 3rem;
+            background: var(--white);
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .input-section input {
+            flex: 1;
+            padding: 0.9rem 1.1rem;
+            border: 2px solid var(--light-gray);
+            border-radius: 6px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 300;
+            color: var(--black);
+            transition: all 0.3s ease;
+        }
+
+        .input-section input:focus {
+            outline: none;
+            border-color: var(--blue);
+            background: #fafbfc;
+        }
+
+        .input-section input::placeholder {
+            color: rgba(62, 68, 71, 0.5);
+        }
+
+        .input-section button {
+            padding: 0.9rem 2rem;
+            background: var(--blue);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .input-section button:hover {
+            background: #2a5a8f;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(57, 135, 184, 0.3);
+        }
+
+        .input-section button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--light-gray);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--blue);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">🎭 Kaspar</div>
+
+            <div class="knowledge-card">
+                <span class="card-label">📅 1828</span>
+                <span>Gefunden in Nürnberg</span>
+            </div>
+
+            <div class="knowledge-card">
+                <span class="card-label">🔍 Das Rätsel</span>
+                <span>Wer war er wirklich?</span>
+            </div>
+
+            <div class="knowledge-card">
+                <span class="card-label">🐴 Das Pferd</span>
+                <span>Sein einziger Freund</span>
+            </div>
+
+            <div class="knowledge-card">
+                <span class="card-label">💭 Träume</span>
+                <span>Geheimnis und Licht</span>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div class="header">
+                <h1>🎭 Kaspar Hauser</h1>
+                <p>Ein Dialog mit dem Geheimnis</p>
+            </div>
+
+            <div class="messages" id="messages">
+                <div class="message bot">
+                    <div class="bubble">
+                        🎭 Ich bin Kaspar Hauser. Ich weiß nicht genau, wer ich bin. Das ist die zentrale Frage meines Lebens. Aber ich bin hier. Was möchtest du wissen?
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <input type="text" id="input" placeholder="Frag Kaspar etwas...">
+                <button id="sendBtn" onclick="send()">Senden</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let conversationHistory = [];
+
+        async function send() {
+            const input = document.getElementById('input');
+            const sendBtn = document.getElementById('sendBtn');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            addMsg('user', text);
+            input.value = '';
+            sendBtn.disabled = true;
+            addMsg('bot', '⏳ Kaspar denkt...');
+
+            try {
+                const response = await fetch('http://localhost:3000/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: text,
+                        history: conversationHistory
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Server Fehler: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const kasparResponse = data.response;
+
+                conversationHistory.push(
+                    { role: 'user', content: text },
+                    { role: 'assistant', content: kasparResponse }
+                );
+
+                removeLast();
+                addMsg('bot', '🎭 ' + kasparResponse);
+
+            } catch (error) {
+                console.error('Fehler:', error);
+                removeLast();
+                
+                if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                    addMsg('bot', '❌ Verbindung zum Server fehlgeschlagen. Stelle sicher, dass der Backend-Server läuft (npm start).');
+                } else {
+                    addMsg('bot', '❌ Fehler: ' + error.message);
+                }
+            } finally {
+                sendBtn.disabled = false;
+                input.focus();
+            }
+        }
+
+        function addMsg(type, text) {
+            const msg = document.createElement('div');
+            msg.className = 'message ' + type;
+            msg.innerHTML = `<div class="bubble">${text}</div>`;
+            document.getElementById('messages').appendChild(msg);
+            document.getElementById('messages').scrollTop = document.getElementById('messages').scrollHeight;
+        }
+
+        function removeLast() {
+            const m = document.getElementById('messages');
+            if (m.lastChild) m.lastChild.remove();
+        }
+
+        document.getElementById('input').addEventListener('keypress', e => {
+            if (e.key === 'Enter') send();
+        });
+
+        document.getElementById('input').focus();
+    </script>
+</body>
+</html>

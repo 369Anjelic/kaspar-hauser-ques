@@ -1,0 +1,74 @@
+🔍 KASPAR HAUSER 03 - FEATURE CHECKLIST
+
+═══════════════════════════════════════════════════════════════════════════════
+
+FEATURE ANALYSE:
+
+1. LOGIN BUTTON ❌
+   Status: Button vorhanden (id="login-btn")
+   Problem: KEIN Event Listener implementiert!
+   Benötigt: Modal/Form für Login
+
+2. SIGN UP ❌
+   Status: NICHT vorhanden!
+   Benötigt: Sign Up / Register Option
+
+3. DOWNLOAD BUTTONS ❌
+   Status: Buttons vorhanden (iOS & Android)
+   Problem: KEIN Event Listener!
+   Benötigt: Alert oder Store Links
+
+4. GPS GEOFENCING ✅
+   Status: Implementiert
+   Button: "📍 Standort aktivieren"
+   Trigger: 100m Radius um Unschlittplatz
+   Action: Chat Panel öffnet sich
+
+5. BOT ACTIVATION ⚠️
+   Status: Trigger vorhanden
+   Problem: API noch nicht getestet
+   Benötigt: API Key für Claude
+
+6. CHAT INTERFACE ✅
+   Status: HTML & CSS vorhanden
+   Input: Text Input mit Send Button
+   API: /api/bot Endpoint konfiguriert
+
+7. ALLE BUTTONS:
+   ├─ Login Button → NICHT verbunden ❌
+   ├─ Download iOS → NICHT verbunden ❌
+   ├─ Download Android → NICHT verbunden ❌
+   ├─ Enable Location → VERBUNDEN ✅
+   ├─ Chat Send → VERBUNDEN ✅
+   ├─ Chat Input (Enter) → VERBUNDEN ✅
+   └─ FAQ Accordion → NICHT vollständig ⚠️
+
+8. ACCORDION FAQ:
+   Status: Buttons vorhanden
+   Function: toggleAccordion() definiert
+   Problem: Event Listener nicht auf alle Buttons!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+FEHLENDE FEATURES:
+
+1. LOGIN/SIGN UP MODAL
+2. EVENT LISTENER für Download Buttons
+3. EVENT LISTENER für Accordion (alle Buttons)
+4. Event Listener für alle anderen Buttons
+
+═══════════════════════════════════════════════════════════════════════════════
+
+TODO:
+
+[ ] Login Button - Modal + Event Listener
+[ ] Sign Up Option - Modal + Event Listener  
+[ ] Download iOS Button - Event Listener + Link
+[ ] Download Android Button - Event Listener + Link
+[ ] Accordion Buttons - Event Listener auf alle
+[ ] Alle anderen Buttons - Event Listener
+[ ] API Key Test (Claude)
+[ ] GPS Test (Lokal/Simulator)
+[ ] Chat Test (mit API)
+[ ] Deploy Test (Vercel)
+

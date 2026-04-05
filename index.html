@@ -722,8 +722,9 @@ section h2 {
         <a href="#how-it-works">How It Works</a>
         <a href="#faq">FAQ</a>
       </nav>
-      <div class="cta-header">
+      <div class="cta-header" style="display: flex; gap: 1rem;">
         <button class="btn-secondary" id="login-btn">Login</button>
+        <button class="btn-primary" id="signup-btn" style="padding: 10px 24px;">Sign Up</button>
       </div>
     </div>
   </header>
@@ -1134,7 +1135,99 @@ document.getElementById('chat-input')?.addEventListener('keypress', (e) => {
 
 document.getElementById('send-btn')?.addEventListener('click', sendMessage);
 
+// LOGIN BUTTON
+document.getElementById('login-btn')?.addEventListener('click', () => {
+  const savedUser = localStorage.getItem('kaspar-username');
+  if (savedUser) {
+    const logout = confirm(`👤 ${savedUser}\n\nBereits angemeldet!\n\nMöchtest du dich abmelden?`);
+    if (logout) {
+      localStorage.removeItem('kaspar-username');
+      alert('✅ Abgemeldet!\n\nBis bald! 🎭');
+    }
+  } else {
+    const username = prompt('🎭 Kaspar Quest Login\n\nBenutzername:');
+    if (username && username.trim()) {
+      alert(`✅ Login erfolgreich!\n\nWillkommen, ${username}! 🎭\n\nDu kannst jetzt das Spiel spielen.\n\nGehe zur Karte und aktiviere deinen Standort.`);
+      localStorage.setItem('kaspar-username', username);
+      console.log('✅ User logged in:', username);
+    }
+  }
+});
+
+// SIGN UP BUTTON
+document.getElementById('signup-btn')?.addEventListener('click', () => {
+  const savedUser = localStorage.getItem('kaspar-username');
+  if (savedUser) {
+    alert(`👤 ${savedUser} ist bereits angemeldet!\n\nBitte melde dich zuerst ab.`);
+    return;
+  }
+  const username = prompt('🎭 Kaspar Quest - Neuer Account\n\nWähle einen Benutzernamen:');
+  if (username && username.trim()) {
+    const email = prompt('📧 E-Mail (optional):', '');
+    alert(`✅ Account erstellt!\n\nWillkommen, ${username}! 🎭\n\nDein Account ist aktiviert.\nDu kannst jetzt spielen!\n\nGehe zur Karte und aktiviere deinen Standort.`);
+    localStorage.setItem('kaspar-username', username);
+    if (email) localStorage.setItem('kaspar-email', email);
+    console.log('✅ New user registered:', username);
+  }
+});
+
+// DOWNLOAD BUTTONS
+document.getElementById('download-ios')?.addEventListener('click', () => {
+  alert('📲 iOS App\n\nDie App ist in Kürze im Apple App Store verfügbar!\n\nStay tuned! 🎭');
+});
+
+document.getElementById('download-android')?.addEventListener('click', () => {
+  alert('📲 Android App\n\nDie App ist in Kürze im Google Play Store verfügbar!\n\nStay tuned! 🎭');
+});
+
+// DOWNLOAD SECTION BUTTONS (am Ende)
+document.querySelectorAll('.download .btn-large').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const os = this.textContent.includes('iOS') ? 'iOS' : 'Android';
+    alert(`📲 ${os} App\n\nDie App ist in Kürze verfügbar!\n\nStay tuned! 🎭`);
+  });
+});
+
+// ACCORDION FAQ
+document.querySelectorAll('.accordion-header').forEach(header => {
+  header.addEventListener('click', function() {
+    toggleAccordion(this);
+  });
+});
+
+// WEB VERSION BUTTON
+document.querySelector('#download a[href="#"]')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  alert('🌐 Web-Version\n\nStarte das Spiel direkt im Browser!\n\nKlick: Standort aktivieren → GPS → Chat starten');
+});
+
+// LEARN MORE LINKS
+document.querySelectorAll('.learn-more').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const feature = link.parentElement.querySelector('h3')?.textContent || 'Feature';
+    alert(`📚 ${feature}\n\nMehr Infos in der Dokumentation verfügbar!\n\nGibt hier zu spielen! 🎮`);
+  });
+});
+
+// NAV LINKS
+document.querySelectorAll('.nav a').forEach(link => {
+  link.addEventListener('click', (e) => {
+    if (link.getAttribute('href').startsWith('#')) {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  });
+});
+
 document.addEventListener('DOMContentLoaded', () => {
+  const savedUsername = localStorage.getItem('kaspar-username');
+  if (savedUsername) {
+    console.log('✅ Willkommen zurück,', savedUsername);
+  }
   initMap();
   console.log('✅ Kaspar Hauser Quest Homepage LIVE!');
 });

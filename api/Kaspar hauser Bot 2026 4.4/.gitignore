@@ -1,0 +1,41 @@
+# Environment Variables (WICHTIG!)
+.env
+.env.local
+.env.txt
+env
+
+# API Keys
+*key*
+*KEY*
+
+# Node Modules
+node_modules/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build
+dist/
+build/
+
+# Temporary
+*.tmp
+*.temp
+~*
+
+# Private Notes
+PRIVATE_*
+TODO_PRIVATE*
