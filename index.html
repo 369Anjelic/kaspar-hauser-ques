@@ -1042,7 +1042,7 @@ function initMap() {
 
 document.getElementById('enable-location-btn')?.addEventListener('click', () => {
   if (!navigator.geolocation) {
-    alert('Geolocation nicht unterstützt');
+    alert('❌ Geolocation nicht unterstützt');
     return;
   }
   document.getElementById('status-text').textContent = 'Standort wird ermittelt...';
@@ -1067,6 +1067,9 @@ document.getElementById('enable-location-btn')?.addEventListener('click', () => 
     }
     if (!currentMap) initMap();
     currentMap.setView([latitude, longitude], 15);
+  }, (error) => {
+    console.error('Geolocation error:', error);
+    alert('❌ Standort-Berechtigung erforderlich!\n\nBitte aktiviere die Standortverfolgung in deinen Browsereinstellungen.');
   });
 });
 
@@ -1137,37 +1140,47 @@ document.getElementById('send-btn')?.addEventListener('click', sendMessage);
 
 // LOGIN BUTTON
 document.getElementById('login-btn')?.addEventListener('click', () => {
-  const savedUser = localStorage.getItem('kaspar-username');
-  if (savedUser) {
-    const logout = confirm(`👤 ${savedUser}\n\nBereits angemeldet!\n\nMöchtest du dich abmelden?`);
-    if (logout) {
-      localStorage.removeItem('kaspar-username');
-      alert('✅ Abgemeldet!\n\nBis bald! 🎭');
+  try {
+    const savedUser = localStorage.getItem('kaspar-username');
+    if (savedUser) {
+      const logout = confirm(`👤 ${savedUser}\n\nBereits angemeldet!\n\nMöchtest du dich abmelden?`);
+      if (logout) {
+        localStorage.removeItem('kaspar-username');
+        alert('✅ Abgemeldet!\n\nBis bald! 🎭');
+      }
+    } else {
+      const username = prompt('🎭 Kaspar Quest Login\n\nBenutzername:');
+      if (username && username.trim()) {
+        alert(`✅ Login erfolgreich!\n\nWillkommen, ${username}! 🎭\n\nDu kannst jetzt das Spiel spielen.\n\nGehe zur Karte und aktiviere deinen Standort.`);
+        localStorage.setItem('kaspar-username', username);
+        console.log('✅ User logged in:', username);
+      }
     }
-  } else {
-    const username = prompt('🎭 Kaspar Quest Login\n\nBenutzername:');
-    if (username && username.trim()) {
-      alert(`✅ Login erfolgreich!\n\nWillkommen, ${username}! 🎭\n\nDu kannst jetzt das Spiel spielen.\n\nGehe zur Karte und aktiviere deinen Standort.`);
-      localStorage.setItem('kaspar-username', username);
-      console.log('✅ User logged in:', username);
-    }
+  } catch (e) {
+    alert('❌ localStorage nicht verfügbar (Private Mode?)');
+    console.error('Login error:', e);
   }
 });
 
 // SIGN UP BUTTON
 document.getElementById('signup-btn')?.addEventListener('click', () => {
-  const savedUser = localStorage.getItem('kaspar-username');
-  if (savedUser) {
-    alert(`👤 ${savedUser} ist bereits angemeldet!\n\nBitte melde dich zuerst ab.`);
-    return;
-  }
-  const username = prompt('🎭 Kaspar Quest - Neuer Account\n\nWähle einen Benutzernamen:');
-  if (username && username.trim()) {
-    const email = prompt('📧 E-Mail (optional):', '');
-    alert(`✅ Account erstellt!\n\nWillkommen, ${username}! 🎭\n\nDein Account ist aktiviert.\nDu kannst jetzt spielen!\n\nGehe zur Karte und aktiviere deinen Standort.`);
-    localStorage.setItem('kaspar-username', username);
-    if (email) localStorage.setItem('kaspar-email', email);
-    console.log('✅ New user registered:', username);
+  try {
+    const savedUser = localStorage.getItem('kaspar-username');
+    if (savedUser) {
+      alert(`👤 ${savedUser} ist bereits angemeldet!\n\nBitte melde dich zuerst ab.`);
+      return;
+    }
+    const username = prompt('🎭 Kaspar Quest - Neuer Account\n\nWähle einen Benutzernamen:');
+    if (username && username.trim()) {
+      const email = prompt('📧 E-Mail (optional):', '');
+      alert(`✅ Account erstellt!\n\nWillkommen, ${username}! 🎭\n\nDein Account ist aktiviert.\nDu kannst jetzt spielen!\n\nGehe zur Karte und aktiviere deinen Standort.`);
+      localStorage.setItem('kaspar-username', username);
+      if (email) localStorage.setItem('kaspar-email', email);
+      console.log('✅ New user registered:', username);
+    }
+  } catch (e) {
+    alert('❌ localStorage nicht verfügbar (Private Mode?)');
+    console.error('Signup error:', e);
   }
 });
 
@@ -1224,9 +1237,13 @@ document.querySelectorAll('.nav a').forEach(link => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  const savedUsername = localStorage.getItem('kaspar-username');
-  if (savedUsername) {
-    console.log('✅ Willkommen zurück,', savedUsername);
+  try {
+    const savedUsername = localStorage.getItem('kaspar-username');
+    if (savedUsername) {
+      console.log('✅ Willkommen zurück,', savedUsername);
+    }
+  } catch (e) {
+    console.warn('localStorage unavailable:', e);
   }
   initMap();
   console.log('✅ Kaspar Hauser Quest Homepage LIVE!');
